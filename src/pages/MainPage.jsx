@@ -1,24 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Card, Checkbox, Col, Empty, Input, Row, Select, Spin, Tag, Typography } from "antd";
-import { Link } from "react-router-dom";
+import {
+  Alert,
+  Checkbox,
+  Col,
+  Empty,
+  Input,
+  Row,
+  Select,
+  Spin,
+  Typography,
+} from "antd";
+
 import useFetch from "../hooks/useFetch.js";
 import { getProducts } from "../services/api.js";
+import ProductCard from "../components/product/productCard.jsx";
+import {
+  filterAndSortProducts,
+  getProductPrice,
+  isProductAvailable,
+} from "../utils/productFilters.js";
 
-const { Title, Text } = Typography;
-
-function getProductPrice(product) {
-  const prices = product.colors
-    .map((color) => Number(color.price))
-    .filter(Number.isFinite);
-
-  return prices.length ? Math.min(...prices) : null;
-}
-
-function isProductAvailable(product) {
-  return product.colors.some(
-    (color) => Array.isArray(color.sizes) && color.sizes.length > 0,
-  );
-}
+const { Title } = Typography;
 
 function getProductImage(product) {
   return product.colors.find((color) => color.images?.length)?.images[0];
@@ -40,32 +42,10 @@ export default function MainPage() {
     fetchProducts();
   }, [fetchProducts]);
 
-  const visibleProducts = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase("ru");
-    const filteredProducts = productList.filter((product) => {
-      const matchesName = product.name.toLocaleLowerCase("ru").includes(normalizedSearch);
-      return matchesName && (!onlyAvailable || isProductAvailable(product));
-    });
-
-    if (!sortOrder) {
-      return filteredProducts;
-    }
-
-    return filteredProducts.sort((first, second) => {
-      const firstPrice = getProductPrice(first);
-      const secondPrice = getProductPrice(second);
-
-      if (firstPrice === null) {
-        return secondPrice === null ? 0 : 1;
-      }
-
-      if (secondPrice === null) {
-        return -1;
-      }
-
-      return sortOrder === "asc" ? firstPrice - secondPrice : secondPrice - firstPrice;
-    });
-  }, [productList, search, onlyAvailable, sortOrder]);
+  const visibleProducts = useMemo(
+    () => filterAndSortProducts(productList, search, onlyAvailable, sortOrder),
+    [productList, search, onlyAvailable, sortOrder],
+  );
 
   return (
     <>
@@ -102,63 +82,34 @@ export default function MainPage() {
         </Col>
       </Row>
 
-      {error && <Alert type="error" showIcon title="Не удалось загрузить товары" description={error} />}
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          title="Не удалось загрузить товары"
+          description={error}
+        />
+      )}
       {isLoading ? (
         <div className="flex justify-center p-12">
           <Spin size="large" />
         </div>
       ) : visibleProducts.length ? (
         <Row gutter={[16, 24]}>
-          {visibleProducts.map((product) => {
-            const image = getProductImage(product);
-            const price = getProductPrice(product);
-
-            return (
-              <Col xs={24} sm={12} md={8} lg={6} key={product.id}>
-                <Link
-                  to={`/product/${product.id}`}
-                  className="text-inherit no-underline"
-                  aria-label={`Открыть товар: ${product.name}`}
-                >
-                  <Card
-                    hoverable
-                    cover={
-                      image ? (
-                        <div className="h-[220px] bg-[#f5f5f5] p-3">
-                          <img
-                            src={image}
-                            alt={product.name}
-                            className="h-full w-full object-contain"
-                          />
-                        </div>
-                      ) : null
-                    }
-                  >
-                    <Card.Meta
-                      title={product.name}
-                      description={
-                        <>
-                          <Text strong>
-                            {price === null
-                              ? "Цена не указана"
-                              : `${price} ₽`}
-                          </Text>
-                          <div className="mt-2">
-                            <Tag color={isProductAvailable(product) ? "green" : "default"}>
-                              {isProductAvailable(product) ? "В наличии" : "Нет в наличии"}
-                            </Tag>
-                          </div>
-                        </>
-                      }
-                    />
-                  </Card>
-                </Link>
-              </Col>
-            );
-          })}
+          {visibleProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              image={getProductImage(product)}
+              price={getProductPrice(product)}
+              available={isProductAvailable(product)}
+            />
+          ))}
         </Row>
       ) : (
-        <Empty description={error ? "Товары не загружены" : "Товары не найдены"} />
+        <Empty
+          description={error ? "Товары не загружены" : "Товары не найдены"}
+        />
       )}
     </>
   );

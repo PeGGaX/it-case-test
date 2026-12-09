@@ -1,9 +1,10 @@
 import { Layout, Menu } from "antd";
 import { ShoppingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 const { Header } = Layout;
 
 export default function HeaderComponent() {
+  const { pathname } = useLocation();
   const items = [
     {
       key: "/",
@@ -28,7 +29,7 @@ export default function HeaderComponent() {
         items={items}
         className="w-auto"
         disabledOverflow
-        // selectedKeys={[pathname]}
+        selectedKeys={[pathname]}
       />
     </Header>
   );

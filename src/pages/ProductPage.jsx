@@ -1,22 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Alert,
-  Button,
-  Card,
-  Col,
-  Empty,
-  Image,
-  Row,
-  Space,
-  Spin,
-  Tag,
-  Typography,
-} from "antd";
+import { Alert, Button, Image, Spin, Typography } from "antd";
 import { Link, useParams } from "react-router-dom";
 import useFetch from "../hooks/useFetch.js";
 import { getProduct, getSizes } from "../services/api.js";
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Text } = Typography;
 
 export default function ProductPage() {
   const { id } = useParams();
@@ -135,48 +123,6 @@ export default function ProductPage() {
             : `${selectedColor.price} ₽`}
         </Text>
       </div>
-      {/* <Row gutter={[16, 16]} className="mt-4">
-        {product.colors.map((color) => (
-          <Col xs={24} sm={12} lg={8} key={color.id}>
-            <Card title={color.name}>
-              <Space direction="vertical" size="middle" className="w-full">
-                {color.images.length ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    {color.images.map((image) => (
-                      <Image
-                        key={image}
-                        src={image}
-                        alt={`${product.name} — ${color.name}`}
-                        preview={false}
-                        className="h-[260px] w-full bg-[#f5f5f5] object-contain"
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <Empty
-                    image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    description="Нет изображения"
-                  />
-                )}
-                <Text strong>
-                  {new Intl.NumberFormat("ru-RU", {
-                    style: "currency",
-                    currency: "RUB",
-                  }).format(Number(color.price))}
-                </Text>
-                {color.description && (
-                  <Paragraph>{color.description}</Paragraph>
-                )}
-                <Tag color={color.sizes.length ? "green" : "default"}>
-                  {color.sizes.length
-                    ? `Размеров в наличии: ${color.sizes.length}`
-                    : "Нет в наличии"}
-                </Tag>
-              </Space>
-            </Card>
-          </Col>
-        ))}
-      </Row> */}
     </>
   );
 }
