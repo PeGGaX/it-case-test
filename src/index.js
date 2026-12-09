@@ -1,17 +1,12 @@
-import React from 'react'
-import ReactDOM from 'react-dom'
+import React from "react";
 
-import App from './App'
+import App from "./App";
 
-import './styles/index.css'
+import "./styles/tailwind.generated.css";
+import { createRoot } from "react-dom/client";
 
-const rootView = document.getElementById('root')
-
-if (rootView) {
-  ReactDOM.render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>,
-    rootView
-  )
-}
+createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);
