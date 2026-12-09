@@ -1,22 +1,17 @@
-import { createBrowserRouter, Navigate } from "react-router";
-import MainPage from "./pages/MainPage.tsx";
-import CatalogPage from "./pages/CatalogPage.tsx";
-import ProductPage from "./pages/ProductPage.tsx";
-import Layout from "./layouts/Layout.tsx";
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import MainPage from "./pages/MainPage.jsx";
+import ProductPage from "./pages/ProductPage.jsx";
+import LayoutComponent from "./layouts/layout.jsx";
 
 export const router = createBrowserRouter([
   {
-    element: <Layout />,
+    element: <LayoutComponent />,
     children: [
       {
         path: "/",
         element: <MainPage />,
       },
       {
-        path: "catalog",
-        element: <CatalogPage />,
-      },
-    {
         path: "product/:id",
         element: <ProductPage />,
       },

@@ -1,11 +1,17 @@
+import { Layout } from "antd";
+import HeaderComponent from "../components/UI/layout/header"
+import { Outlet } from "react-router-dom";
 
-export default function MainPage() {
+const { Content, Footer } = Layout;
+
+export default function LayoutComponent() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <p className=''>hello there</p>
-        <Button>123123</Button>
-      </header>
-    </div>
-  )
+    <Layout>
+      <HeaderComponent/>
+      <Content className="p-12">
+        <Outlet />
+      </Content>
+      <Footer>Footer</Footer>
+    </Layout>
+  );
 }
